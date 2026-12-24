@@ -253,8 +253,10 @@ async function dbGet(path){
   return r.ok ? await r.json() : null;
 }
 async function dbSet(path, val){
-  await fetch(CONFIG.DB_URL + '/' + path + '.json', {method:'PUT', body:JSON.stringify(val)});
+  const r = await fetch(CONFIG.DB_URL + '/' + path + '.json', {method:'PUT', body: JSON.stringify(val)});
+  if(!r.ok) toast('Ошибка записи в базу: ' + r.status);
 }
+  
 async function dbDel(path){
   await fetch(CONFIG.DB_URL + '/' + path + '.json', {method:'DELETE'});
 }
