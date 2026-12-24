@@ -1,851 +1,598 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rewatch — заработок на просмотрах</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>AdEarn — заработок в Telegram</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { height:100%; }
-  body {
-    font-family:'Inter', -apple-system, sans-serif;
-    background:#070a14;
-    color:#eef1f8;
-    overflow-x:hidden;
-  }
-  #bg { position:fixed; inset:0; z-index:-1;
-    background:
-      radial-gradient(600px 400px at 85% -5%, rgba(124,58,237,.22), transparent 60%),
-      radial-gradient(500px 380px at -10% 25%, rgba(6,182,212,.16), transparent 60%),
-      radial-gradient(700px 500px at 50% 115%, rgba(0,229,160,.10), transparent 60%),
-      #070a14;
-  }
-  .app { max-width:520px; margin:0 auto; min-height:100%; padding-bottom:96px; position:relative; }
-
-  /* ---------- Шапка ---------- */
-  .topbar { position:sticky; top:0; z-index:20; backdrop-filter:blur(14px);
-    background:rgba(7,10,20,.72); border-bottom:1px solid rgba(255,255,255,.06);
-    padding:14px 16px; display:flex; align-items:center; justify-content:space-between; }
-  .brand { display:flex; align-items:center; gap:10px; }
-  .brand .logo { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-size:19px;
-    background:linear-gradient(135deg,#7c3aed,#06b6d4); box-shadow:0 4px 18px rgba(124,58,237,.4); }
-  .brand b { font-size:16px; letter-spacing:.3px; }
-  .brand span { display:block; font-size:11px; color:#8b93a7; font-weight:500; }
-  .top-btn { position:relative; width:44px; height:44px; border-radius:14px; border:1px solid rgba(255,255,255,.12);
-    background:linear-gradient(135deg, rgba(255,193,7,.18), rgba(255,152,0,.08));
-    font-size:21px; cursor:pointer; transition:transform .15s; }
-  .top-btn:active { transform:scale(.92); }
-
-  .balance-card { margin:16px; padding:22px 20px; border-radius:22px; position:relative; overflow:hidden;
-    background:linear-gradient(140deg, rgba(124,58,237,.35), rgba(6,182,212,.18) 55%, rgba(7,10,20,.2));
-    border:1px solid rgba(255,255,255,.14); box-shadow:0 10px 40px rgba(124,58,237,.25); }
-  .balance-card::after { content:''; position:absolute; width:220px; height:220px; border-radius:50%;
-    background:rgba(255,255,255,.07); top:-120px; right:-70px; }
-  .balance-label { font-size:12px; text-transform:uppercase; letter-spacing:1.4px; color:#c3c9dd; font-weight:600; }
-  .balance-value { font-size:34px; font-weight:800; margin-top:6px; display:flex; align-items:center; gap:9px; }
-  .usdt-badge { font-size:12px; font-weight:700; padding:4px 9px; border-radius:8px; letter-spacing:.5px;
-    background:rgba(38,161,123,.22); color:#4ade80; border:1px solid rgba(74,222,128,.3); }
-  .balance-row { display:flex; gap:10px; margin-top:16px; position:relative; z-index:1; }
-  .btn { border:none; border-radius:14px; padding:13px 18px; font-family:inherit; font-size:14px; font-weight:700;
-    cursor:pointer; transition:transform .15s, opacity .2s; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
-  .btn:active { transform:scale(.96); }
-  .btn:disabled { opacity:.5; cursor:default; transform:none; }
-  .btn-primary { background:linear-gradient(135deg,#00e5a0,#00b4d8); color:#032117; box-shadow:0 6px 22px rgba(0,229,160,.35); }
-  .btn-ghost { background:rgba(255,255,255,.08); color:#eef1f8; border:1px solid rgba(255,255,255,.12); }
-  .btn-danger { background:rgba(239,68,68,.16); color:#fca5a5; border:1px solid rgba(239,68,68,.35); }
-  .btn-gold { background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#3b2503; }
-  .btn-wide { width:100%; }
-
-  .section { padding:4px 16px; margin-bottom:22px; }
-  .card { background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.08);
-    border-radius:18px; padding:16px; backdrop-filter:blur(8px); }
-  .section-title { font-size:15px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
-
-  /* ---------- Заработок ---------- */
-  .earn-hero { text-align:center; padding:10px 16px 4px; }
-  .earn-hero h1 { font-size:19px; font-weight:700; }
-  .earn-hero p { font-size:13px; color:#8b93a7; margin-top:5px; line-height:1.45; }
-  .watch-btn-wrap { padding:18px 16px 6px; }
-  .watch-btn { width:100%; padding:18px; font-size:16px; border-radius:18px; }
-  .watch-hint { text-align:center; font-size:12px; color:#8b93a7; margin-top:10px; }
-  .ads-slot { margin:14px 16px 6px; border-radius:16px; overflow:hidden; border:1px dashed rgba(255,255,255,.14); }
-  .ads-slot adsgram-task { display:block; }
-  .ads-placeholder { padding:26px 16px; text-align:center; font-size:12.5px; color:#8b93a7; }
-  .stats-mini { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
-  .mini-stat { background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:14px; }
-  .mini-stat .k { font-size:11.5px; color:#8b93a7; font-weight:600; }
-  .mini-stat .v { font-size:18px; font-weight:800; margin-top:4px; }
-  .mini-stat .v.accent { color:#4ade80; }
-
-  /* ---------- Навигация ---------- */
-  .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:520px;
-    display:flex; z-index:30; padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-    background:rgba(10,13,26,.92); backdrop-filter:blur(18px); border-top:1px solid rgba(255,255,255,.08); }
-  .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 0;
-    border:none; background:none; color:#6b7288; font-family:inherit; font-size:11px; font-weight:600;
-    cursor:pointer; border-radius:12px; transition:color .2s; }
-  .nav-item .ic { font-size:21px; transition:transform .2s; }
-  .nav-item.active { color:#00e5a0; }
-  .nav-item.active .ic { transform:translateY(-2px) scale(1.12); }
-
-  /* ---------- Рефералы ---------- */
-  .ref-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
-  .ref-list { display:flex; flex-direction:column; gap:8px; max-height:430px; overflow-y:auto; }
-  .ref-item { display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:14px;
-    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); }
-  .ref-item .avatar { width:38px; height:38px; border-radius:50%; flex-shrink:0; display:grid; place-items:center;
-    font-weight:800; font-size:15px; background:linear-gradient(135deg,#7c3aed,#06b6d4); color:#fff; }
-  .ref-item .info { flex:1; min-width:0; }
-  .ref-item .nm { font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ref-item .sub { font-size:11.5px; color:#8b93a7; margin-top:2px; }
-  .ref-item .earned { font-size:13.5px; font-weight:700; color:#4ade80; white-space:nowrap; }
-  .lvl-tag { font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; letter-spacing:.4px; }
-  .lvl-1 { background:rgba(0,229,160,.15); color:#4ade80; }
-  .lvl-2 { background:rgba(124,58,237,.22); color:#c4b5fd; }
-
-  /* ---------- Профиль ---------- */
-  .profile-head { display:flex; align-items:center; gap:14px; padding:16px; }
-  .profile-head .avatar { width:58px; height:58px; border-radius:50%; display:grid; place-items:center;
-    font-size:22px; font-weight:800; background:linear-gradient(135deg,#7c3aed,#06b6d4); color:#fff; }
-  .period-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-  .withdraw-item { display:flex; align-items:center; justify-content:space-between; padding:12px 13px;
-    border-radius:13px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); margin-bottom:8px; }
-  .w-status { font-size:11px; font-weight:700; padding:4px 9px; border-radius:7px; }
-  .st-pending { background:rgba(251,191,36,.16); color:#fbbf24; }
-  .st-done { background:rgba(74,222,128,.15); color:#4ade80; }
-  .st-rejected { background:rgba(239,68,68,.15); color:#fca5a5; }
-
-  /* ---------- Админ ---------- */
-  .admin-tabs { display:flex; gap:8px; margin-bottom:14px; }
-  .admin-tabs button { flex:1; padding:11px; border-radius:12px; border:1px solid rgba(255,255,255,.1);
-    background:rgba(255,255,255,.05); color:#c3c9dd; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; }
-  .admin-tabs button.active { background:linear-gradient(135deg,rgba(124,58,237,.4),rgba(6,182,212,.25)); color:#fff; border-color:rgba(124,58,237,.5); }
-  .admin-user { padding:12px 13px; border-radius:13px; background:rgba(255,255,255,.04);
-    border:1px solid rgba(255,255,255,.07); margin-bottom:8px; }
-  .admin-user .row1 { display:flex; justify-content:space-between; align-items:center; }
-  .admin-user .row2 { display:flex; gap:8px; margin-top:9px; }
-  .admin-user .row2 .btn { padding:8px 12px; font-size:12px; border-radius:10px; }
-
-  /* ---------- Модалки ---------- */
-  .overlay { position:fixed; inset:0; z-index:40; background:rgba(3,5,12,.7); backdrop-filter:blur(6px);
-    display:none; align-items:flex-end; justify-content:center; }
-  .overlay.show { display:flex; }
-  .sheet { width:100%; max-width:520px; max-height:86vh; overflow-y:auto; border-radius:24px 24px 0 0;
-    background:#0d1120; border:1px solid rgba(255,255,255,.1); padding:20px 18px calc(24px + env(safe-area-inset-bottom));
-    animation:slideup .28s cubic-bezier(.2,.9,.3,1); }
-  @keyframes slideup { from { transform:translateY(60px); opacity:0; } }
-  .sheet-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
-  .sheet-head h2 { font-size:17px; font-weight:800; }
-  .close-x { width:34px; height:34px; border-radius:10px; border:none; background:rgba(255,255,255,.08);
-    color:#fff; font-size:16px; cursor:pointer; }
-  .tabs { display:flex; gap:8px; margin-bottom:14px; background:rgba(255,255,255,.05); padding:4px; border-radius:13px; }
-  .tabs button { flex:1; padding:10px; border:none; border-radius:10px; background:none; color:#8b93a7;
-    font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; }
-  .tabs button.active { background:linear-gradient(135deg,#7c3aed,#06b6d4); color:#fff; }
-  .field { margin-bottom:13px; }
-  .field label { display:block; font-size:12.5px; font-weight:600; color:#c3c9dd; margin-bottom:7px; }
-  .field input { width:100%; padding:14px; border-radius:13px; border:1px solid rgba(255,255,255,.12);
-    background:rgba(255,255,255,.05); color:#fff; font-family:inherit; font-size:15px; outline:none; transition:border-color .2s; }
-  .field input:focus { border-color:#00e5a0; }
-  .field .hint { font-size:11.5px; color:#8b93a7; margin-top:5px; }
-
-  .top-row { display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:13px;
-    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); margin-bottom:8px; }
-  .top-rank { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; font-weight:800; font-size:13px;
-    background:rgba(255,255,255,.08); flex-shrink:0; }
-  .top-rank.r1 { background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#3b2503; }
-  .top-rank.r2 { background:linear-gradient(135deg,#cbd5e1,#94a3b8); color:#1e293b; }
-  .top-rank.r3 { background:linear-gradient(135deg,#d97706,#b45309); color:#fff3d6; }
-
-  .toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px);
-    background:rgba(20,26,45,.96); border:1px solid rgba(255,255,255,.14); color:#fff; padding:12px 18px;
-    border-radius:14px; font-size:13.5px; font-weight:600; z-index:60; opacity:0; pointer-events:none;
-    transition:all .3s; max-width:88%; text-align:center; }
-  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-  .toast.ok { border-color:rgba(74,222,128,.5); }
-  .toast.err { border-color:rgba(239,68,68,.5); }
-
-  .notice-banner { margin:14px 16px 0; padding:13px 15px; border-radius:15px; font-size:13px; line-height:1.5;
-    background:rgba(251,191,36,.12); border:1px solid rgba(251,191,36,.35); color:#fde68a; display:none; }
-  .page { display:none; animation:fadein .25s; }
-  .page.active { display:block; }
-  @keyframes fadein { from { opacity:0; transform:translateY(8px); } }
-  .empty { text-align:center; padding:26px 10px; color:#6b7288; font-size:13px; }
-  .demo-tag { font-size:11px; font-weight:700; color:#fbbf24; background:rgba(251,191,36,.12);
-    border:1px solid rgba(251,191,36,.3); padding:4px 10px; border-radius:8px; margin-left:8px; }
-  ::-webkit-scrollbar { width:4px; }
-  ::-webkit-scrollbar-thumb { background:rgba(255,255,255,.15); border-radius:4px; }
+:root{
+  --bg:#060b16; --panel:rgba(19,31,58,.6); --panel2:rgba(13,22,42,.75); --line:rgba(126,176,255,.14);
+  --text:#eaf2ff; --muted:#8ba0c6; --accent:#00c2ff; --accent2:#4d7bff;
+  --gold1:#ffd964; --gold2:#ff9d2e; --ok:#2fe08a; --warn:#ffb020; --bad:#ff5d6d;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:"PT Sans",Arial,sans-serif;color:var(--text);min-height:100vh;padding-bottom:100px;
+  background:#060b16;
+  background-image:
+    radial-gradient(900px 420px at 85% -8%, rgba(0,150,255,.20), transparent 60%),
+    radial-gradient(700px 380px at -12% 10%, rgba(77,123,255,.16), transparent 60%),
+    radial-gradient(800px 480px at 50% 112%, rgba(255,157,46,.10), transparent 62%);
+  background-attachment:fixed;
+}
+.wrap{max-width:520px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:rgba(7,12,24,.72);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hrow{max-width:520px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 4px 18px rgba(0,160,255,.35)}
+.logo svg{width:22px;height:22px}
+.hname{font-size:18px;font-weight:bold;letter-spacing:.3px}
+.hsub{font-size:11px;color:var(--muted)}
+.hbalance{margin-left:auto;text-align:right;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:7px 12px}
+.hbalance b{display:block;font-size:17px;background:linear-gradient(90deg,var(--gold1),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hbalance span{font-size:10px;color:var(--muted);letter-spacing:.6px}
+main{padding:16px}
+.page{animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;backdrop-filter:blur(6px)}
+.card h2{font-size:17px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2 svg{width:20px;height:20px;flex:none}
+.sub{color:var(--muted);font-size:13px;line-height:1.5}
+/* Герой */
+.hero{text-align:center;padding:24px 16px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(340px 140px at 50% 0%,rgba(0,194,255,.14),transparent 70%);pointer-events:none}
+.coin{width:92px;height:92px;margin:6px auto 10px;position:relative}
+.coin svg{width:100%;height:100%;filter:drop-shadow(0 10px 26px rgba(255,170,40,.35));animation:float 3.6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.coin::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%);
+  background-size:280% 100%;animation:shine 3.2s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes shine{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
+.bigbal{font-size:36px;font-weight:bold;line-height:1.1;background:linear-gradient(90deg,var(--gold1),var(--gold2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.balsub{color:var(--muted);font-size:12px;letter-spacing:1px;margin-top:2px;text-transform:uppercase}
+/* Кнопки */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;position:relative;overflow:hidden;
+  padding:15px 18px;border:none;border-radius:14px;color:#04121f;font-size:16px;font-weight:bold;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));cursor:pointer;
+  transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;box-shadow:0 8px 26px rgba(0,150,255,.30)}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:36%;transform:skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:sweep 3.4s ease-in-out infinite}
+@keyframes sweep{0%,60%{left:-45%}100%{left:120%}}
+.btn:not(:disabled):active{transform:scale(.97)}
+.btn:disabled{filter:grayscale(.7) brightness(.75);cursor:default}
+.btn:disabled::after{display:none}
+.btn-ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn-ghost::after{display:none}
+.btn-ghost:active{transform:scale(.97)}
+.btn-gold{background:linear-gradient(135deg,var(--gold1),var(--gold2));box-shadow:0 8px 26px rgba(255,157,46,.28)}
+.btn svg{width:20px;height:20px;flex:none}
+#watchLbl{margin-top:10px;color:var(--muted);font-size:13px;min-height:18px}
+/* Прогресс дня */
+.bar{height:9px;background:rgba(10,18,36,.9);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .4s ease}
+.dayTxt{font-size:12px;color:var(--muted)}
+/* Сетка статов */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:18px;color:var(--accent2)}
+.stat span{font-size:11px;color:var(--muted)}
+.stat.gold b{background:linear-gradient(90deg,var(--gold1),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Списки */
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center}
+.item .who{flex:1;min-width:0}
+.item .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .who span{color:var(--muted);font-size:12px;white-space:nowrap}
+.item .amt{font-weight:bold;color:var(--accent2);white-space:nowrap}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:bold}
+.pill.p{background:rgba(255,176,32,.15);color:var(--warn)}
+.pill.d{background:rgba(47,224,138,.15);color:var(--ok)}
+.pill.r{background:rgba(255,93,109,.15);color:var(--bad)}
+/* Формы */
+input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);
+  padding:13px 14px;font:inherit;font-size:15px;outline:none}
+input:focus{border-color:var(--accent)}
+input::placeholder{color:#5f739c}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45}
+.reflink{display:flex;gap:8px}
+.reflink input{font-size:13px}
+/* Профиль */
+.who-row{display:flex;align-items:center;gap:12px}
+.avatar{width:52px;height:52px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121f;box-shadow:0 4px 16px rgba(0,150,255,.3)}
+/* Нижняя навигация */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(9,15,30,.92);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+.nrow{max-width:520px;margin:0 auto;display:flex}
+.nbtn{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:10px;letter-spacing:.2px;
+  padding:9px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:color .15s}
+.nbtn svg{width:22px;height:22px;transition:transform .15s}
+.nbtn.active{color:var(--accent)}
+.nbtn.active svg{transform:translateY(-2px);filter:drop-shadow(0 4px 10px rgba(0,194,255,.5))}
+/* Тост */
+#toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,18px);z-index:20;max-width:88%;
+  background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:14px;
+  padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;backdrop-filter:blur(8px)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* Гейт */
+#gate{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;text-align:center;padding:24px;background:#060b16;
+  background-image:radial-gradient(700px 380px at 50% 0%,rgba(0,150,255,.16),transparent 65%)}
+#gate .coin{width:110px;height:110px}
+#gate h1{font-size:24px}
+.gateBtn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;padding:14px 26px;border-radius:14px;
+  color:#04121f;font-weight:bold;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.gateNote{color:var(--muted);font-size:13px;max-width:320px;line-height:1.5}
+@media (prefers-reduced-motion: reduce){
+  .coin svg,.coin::after,.btn::after,.page{animation:none !important}
+}
 </style>
 </head>
 <body>
-<div id="bg"></div>
-<div class="app">
 
-  <!-- Шапка -->
-  <div class="topbar">
-    <div class="brand">
-      <div class="logo">🎬</div>
-      <div><b>Rewatch</b><span id="brandSub">заработок на просмотрах</span></div>
-    </div>
-    <button class="top-btn" id="btnTop" title="Топы">🏆</button>
-  </div>
-
-  <div class="notice-banner" id="noticeBanner"></div>
-
-  <!-- СТРАНИЦА 1: Заработок -->
-  <div class="page active" id="page-earn">
-    <div class="balance-card">
-      <div class="balance-label">Ваш баланс <span class="demo-tag" id="demoTag" style="display:none">демо</span></div>
-      <div class="balance-value"><span id="balanceVal">0.000000</span><span class="usdt-badge">USDT · TON</span></div>
-      <div class="balance-row">
-        <button class="btn btn-primary" style="flex:1" id="btnWithdrawOpen">💸 Вывести</button>
-      </div>
-    </div>
-
-    <div class="earn-hero">
-      <h1>Смотрите ролики — получайте USDT</h1>
-      <p>За каждый просмотр рекламы на баланс падает <b style="color:#4ade80">+0.003 USDT</b>. 1000 просмотров = 3 USDT.</p>
-    </div>
-
-    <div class="watch-btn-wrap">
-      <button class="btn btn-primary btn-wide watch-btn" id="btnWatch">▶️ Смотреть ролик</button>
-      <div class="watch-hint" id="watchHint">Награда начисляется после полного просмотра</div>
-    </div>
-
-    <div class="ads-slot" id="adsSlot">
-      <div class="ads-placeholder">Здесь появится рекламное задание Adsgram</div>
-    </div>
-
-    <div class="section" style="margin-top:14px">
-      <div class="stats-mini">
-        <div class="mini-stat"><div class="k">Просмотров всего</div><div class="v" id="statViews">0</div></div>
-        <div class="mini-stat"><div class="k">Заработано всего</div><div class="v accent" id="statEarned">0.00</div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- СТРАНИЦА 2: Рефералы -->
-  <div class="page" id="page-ref">
-    <div class="section" style="padding-top:16px">
-      <div class="section-title">🤝 Реферальная программа</div>
-      <div class="card">
-        <p style="font-size:13px; color:#c3c9dd; line-height:1.55">
-          Приглашайте друзей и получайте <b style="color:#4ade80">10%</b> от их заработка (1 уровень)
-          и <b style="color:#c4b5fd">5%</b> от заработка их приглашённых (2 уровень). Начисляется автоматически с каждого просмотра.
-        </p>
-        <div style="display:flex; gap:8px; margin-top:14px;">
-          <input id="refLink" readonly value="..." style="flex:1; min-width:0; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:#fff; font-family:inherit; font-size:12.5px;">
-          <button class="btn btn-primary" style="padding:12px 16px" id="btnShare">📤</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="ref-stats">
-        <div class="card" style="text-align:center"><div style="font-size:22px; font-weight:800" id="refCount1">0</div><div style="font-size:11.5px; color:#8b93a7; margin-top:3px">Рефералов 1 ур.</div></div>
-        <div class="card" style="text-align:center"><div style="font-size:22px; font-weight:800" id="refCount2">0</div><div style="font-size:11.5px; color:#8b93a7; margin-top:3px">Рефералов 2 ур.</div></div>
-      </div>
-      <div class="ref-stats">
-        <div class="card" style="text-align:center"><div style="font-size:22px; font-weight:800; color:#4ade80" id="refEarnedAll">0.00</div><div style="font-size:11.5px; color:#8b93a7; margin-top:3px">Реф. доход всего</div></div>
-        <div class="card" style="text-align:center"><div style="font-size:22px; font-weight:800" id="refEarnedToday">0.00</div><div style="font-size:11.5px; color:#8b93a7; margin-top:3px">Реф. доход сегодня</div></div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">👥 Мои рефералы</div>
-      <div class="ref-list" id="refList">
-        <div class="empty">Пока никого. Поделитесь ссылкой!</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- СТРАНИЦА 3: Профиль -->
-  <div class="page" id="page-profile">
-    <div class="section" style="padding-top:16px">
-      <div class="card profile-head">
-        <div class="avatar" id="pAvatar">👤</div>
-        <div style="flex:1; min-width:0">
-          <div style="font-size:16px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis" id="pName">—</div>
-          <div style="font-size:12px; color:#8b93a7; margin-top:3px">ID: <span id="pId">—</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">📈 Заработок</div>
-      <div class="period-stats">
-        <div class="card" style="text-align:center; padding:13px 6px"><div style="font-size:16px; font-weight:800; color:#4ade80" id="statDay">0.000</div><div style="font-size:11px; color:#8b93a7; margin-top:4px">за день</div></div>
-        <div class="card" style="text-align:center; padding:13px 6px"><div style="font-size:16px; font-weight:800; color:#4ade80" id="statWeek">0.000</div><div style="font-size:11px; color:#8b93a7; margin-top:4px">за неделю</div></div>
-        <div class="card" style="text-align:center; padding:13px 6px"><div style="font-size:16px; font-weight:800; color:#4ade80" id="statMonth">0.000</div><div style="font-size:11px; color:#8b93a7; margin-top:4px">за месяц</div></div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">💸 История выводов</div>
-      <div id="withdrawHistory"><div class="empty">Выводов пока не было</div></div>
-    </div>
-  </div>
-
-  <!-- АДМИН -->
-  <div class="page" id="page-admin">
-    <div class="section" style="padding-top:16px">
-      <div class="section-title">🛠 Админ-кабинет</div>
-      <div class="admin-tabs">
-        <button class="active" id="admTabReq">Заявки на вывод</button>
-        <button id="admTabUsers">Пользователи</button>
-      </div>
-      <div id="admRequests"></div>
-      <div id="admUsers" style="display:none"></div>
-    </div>
-  </div>
-
-  <!-- Навигация -->
-  <div class="bottom-nav">
-    <button class="nav-item active" data-page="page-earn"><span class="ic">🎬</span>Заработок</button>
-    <button class="nav-item" data-page="page-ref"><span class="ic">🤝</span>Рефералы</button>
-    <button class="nav-item" data-page="page-profile"><span class="ic">👤</span>Профиль</button>
-    <button class="nav-item" id="navAdmin" data-page="page-admin" style="display:none"><span class="ic">🛠</span>Админ</button>
-  </div>
-
-  <!-- Модалка ТОП -->
-  <div class="overlay" id="ovTop">
-    <div class="sheet">
-      <div class="sheet-head"><h2>🏆 Топы</h2><button class="close-x" data-close="ovTop">✕</button></div>
-      <div class="tabs">
-        <button class="active" id="tabEarn">💰 По заработку</button>
-        <button id="tabRef">🤝 По реф. доходу</button>
-      </div>
-      <div id="topList"><div class="empty">Загрузка…</div></div>
-    </div>
-  </div>
-
-  <!-- Модалка вывода -->
-  <div class="overlay" id="ovWithdraw">
-    <div class="sheet">
-      <div class="sheet-head"><h2>💸 Вывод средств</h2><button class="close-x" data-close="ovWithdraw">✕</button></div>
-      <div style="font-size:13px; color:#8b93a7; margin-bottom:16px">Доступно: <b style="color:#4ade80" id="wdAvail">0.00</b> USDT · Минимум: <b>10</b> USDT · Сеть: <b>TON</b></div>
-      <div class="field">
-        <label>Сумма вывода, USDT</label>
-        <input type="number" id="wdAmount" step="0.000001" min="10" placeholder="10.00">
-      </div>
-      <div class="field">
-        <label>Адрес USDT (сеть TON)</label>
-        <input type="text" id="wdAddress" placeholder="UQ... / EQ...">
-        <div class="hint">Адрес начинается с UQ или EQ, 48 символов</div>
-      </div>
-      <button class="btn btn-primary btn-wide" id="btnWithdrawDo" style="margin-top:6px">ВЫВЕСТИ</button>
-      <p style="font-size:11.5px; color:#6b7288; margin-top:12px; line-height:1.5">Заявка отправится администратору. Выплата производится вручную в течение короткого времени после проверки.</p>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
+<div id="gate">
+  <div class="coin"><svg viewBox="0 0 64 64"><defs><radialGradient id="gc" cx="35%" cy="30%"><stop offset="0%" stop-color="#ffe9a8"/><stop offset="55%" stop-color="#ffc63d"/><stop offset="100%" stop-color="#e8861c"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#gc)"/><circle cx="32" cy="32" r="23" fill="none" stroke="rgba(120,60,0,.4)" stroke-width="2.5"/><text x="32" y="42" font-size="26" font-weight="bold" text-anchor="middle" fill="#7a4a05" font-family="Arial">$</text></svg></div>
+  <h1>AdEarn</h1>
+  <p class="gateNote">Это мини-приложение работает внутри Telegram. Откройте его через бота — и баланс, просмотры и заявки будут сохраняться.</p>
+  <a class="gateBtn" href="#" id="gateBtn">Открыть бота</a>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<div class="wrap">
+<header>
+  <div class="hrow">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#fff"/><text x="12" y="16.5" font-size="11" font-weight="bold" text-anchor="middle" fill="#0666b0" font-family="Arial">$</text></svg></div>
+    <div><div class="hname">AdEarn</div><div class="hsub">заработок в Telegram</div></div>
+    <div class="hbalance"><b id="hBal">0.00</b><span>USDT</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- ЗАРАБОТОК -->
+  <section class="page" id="page-earn">
+    <div class="card hero">
+      <div class="coin"><svg viewBox="0 0 64 64"><defs><radialGradient id="gc2" cx="35%" cy="30%"><stop offset="0%" stop-color="#ffe9a8"/><stop offset="55%" stop-color="#ffc63d"/><stop offset="100%" stop-color="#e8861c"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#gc2)"/><circle cx="32" cy="32" r="23" fill="none" stroke="rgba(120,60,0,.4)" stroke-width="2.5"/><text x="32" y="42" font-size="26" font-weight="bold" text-anchor="middle" fill="#7a4a05" font-family="Arial">$</text></svg></div>
+      <div class="bigbal" id="heroBal">0.00 USDT</div>
+      <div class="balsub">ваш баланс</div>
+    </div>
+    <div class="card">
+      <button class="btn" id="watchBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Смотреть за 0.03 USDT
+      </button>
+      <div id="watchLbl">Нажмите, чтобы открыть рекламу</div>
+    </div>
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="#00c2ff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Сегодня</h2>
+      <div class="bar"><i id="dayBar" style="width:0%"></i></div>
+      <div class="dayTxt" id="dayTxt">Просмотров: 0 из 50</div>
+      <div class="hint" style="margin-top:10px">Просмотр длится 30 секунд, потом идёт перерыв 10 секунд. За каждый просмотр начисляется 0.03 USDT.</div>
+    </div>
+  </section>
+
+  <!-- ПАРТНЁРЫ -->
+  <section class="page" id="page-ref" hidden>
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="#00c2ff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 13.6c2.4.1 4.1 1.5 4.7 4"/></svg>Ваша ссылка</h2>
+      <p class="sub">Приглашайте друзей: 10% с их просмотров и 5% с просмотров их друзей — ваши.</p>
+      <div class="reflink" style="margin-top:12px">
+        <input id="refLink" readonly>
+        <button class="btn btn-ghost" id="copyBtn" style="width:auto;padding:12px 16px">Копировать</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="grid2">
+        <div class="stat"><b id="r1">0</b><span>друзей 1 уровня</span></div>
+        <div class="stat"><b id="r2">0</b><span>друзей 2 уровня</span></div>
+        <div class="stat gold" style="grid-column:1/3"><b id="rEarn">0.00 USDT</b><span>заработано с команды</span></div>
+      </div>
+      <div class="hint">Бонус за друга сразу после регистрации — 0.05 USDT на баланс приглашённого.</div>
+    </div>
+  </section>
+
+  <!-- ВЫВОД -->
+  <section class="page" id="page-withdraw" hidden>
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="#00c2ff" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M12 14v4m0 0l-2-2m2 2l2-2"/></svg>Заявка на вывод</h2>
+      <label>Адрес кошелька TON (начинается с UQ, 48 символов)</label>
+      <input id="wdAddr" placeholder="UQ..." maxlength="60">
+      <label>Сумма, USDT</label>
+      <input id="wdAmt" type="text" inputmode="decimal" placeholder="0.06">
+      <div class="hint">Минимальная сумма вывода — 0.06 USDT. Заявка уходит оператору в Telegram, обработка вручную.</div>
+      <button class="btn btn-gold" id="wdBtn" style="margin-top:12px">Отправить заявку</button>
+    </div>
+    <div class="card">
+      <h2>Мои заявки</h2>
+      <div class="list" id="wdList"><div class="sub">Пока заявок нет</div></div>
+    </div>
+  </section>
+
+  <!-- СТАТИСТИКА -->
+  <section class="page" id="page-stats" hidden>
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="#00c2ff" stroke-width="2" stroke-linecap="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Всего</h2>
+      <div class="grid2">
+        <div class="stat gold"><b id="sEarn">0.00</b><span>заработано, USDT</span></div>
+        <div class="stat"><b id="sWatch">0</b><span>просмотров</span></div>
+        <div class="stat"><b id="sToday">0</b><span>просмотров сегодня</span></div>
+        <div class="stat"><b id="sRefs">0</b><span>друзей</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Как это работает</h2>
+      <p class="sub">Смотрите рекламу — получайте 0.03 USDT за просмотр. В день доступно до 50 просмотров. Друзья по вашей ссылке приносят вам 10% с их просмотров постоянно.</p>
+    </div>
+  </section>
+
+  <!-- ПРОФИЛЬ -->
+  <section class="page" id="page-profile" hidden>
+    <div class="card">
+      <div class="who-row">
+        <div class="avatar" id="pAva">A</div>
+        <div>
+          <b id="pName">Пользователь</b>
+          <div class="sub" id="pId">ID: —</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="grid2">
+        <div class="stat"><b id="pfBal">0.00</b><span>баланс, USDT</span></div>
+        <div class="stat"><b id="pfWatch">0</b><span>просмотров</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="sub">AdEarn — платформа просмотра рекламы с вознаграждением. Баланс и заявки хранятся в базе Firebase, вывод обрабатывает оператор вручную.</p>
+    </div>
+  </section>
+
+  <!-- АДМИН -->
+  <section class="page" id="page-admin" hidden>
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="#00c2ff" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Админ-панель</h2>
+      <div class="grid2">
+        <div class="stat"><b id="aUsers">0</b><span>пользователей</span></div>
+        <div class="stat"><b id="aPending">0</b><span>заявок в ожидании</span></div>
+        <div class="stat"><b id="aPaid">0.00</b><span>выплачено, USDT</span></div>
+        <div class="stat gold"><b id="aTotal">0.00</b><span>заработано всеми, USDT</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Заявки на вывод</h2>
+      <div class="list" id="aList"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<nav>
+  <div class="nrow" id="nav">
+    <button class="nbtn active" data-page="earn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 10c0-1.2 1.1-2 2.5-2s2.5.8 2.5 2-1 1.7-2.5 2-2.5.8-2.5 2 1.1 2 2.5 2 2.5-.8 2.5-2"/></svg>Заработок</button>
+    <button class="nbtn" data-page="ref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 13.6c2.4.1 4.1 1.5 4.7 4"/></svg>Партнёры</button>
+    <button class="nbtn" data-page="withdraw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M12 13.5v4m0 0l-2-2m2 2l2-2"/></svg>Вывод</button>
+    <button class="nbtn" data-page="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Статистика</button>
+    <button class="nbtn" data-page="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>Профиль</button>
+  </div>
+</nav>
+
+<div id="toast"></div>
+
 <script>
-/* ============================================================
-   НАСТРОЙКИ — заполните перед публикацией
-   ============================================================ */
+// ================== НАСТРОЙКИ ==================
 const CONFIG = {
-  // Данные из Firebase Console → Project settings → Web app → firebaseConfig
-  firebase: {
-    apiKey: 'PASTE_API_KEY',
-    databaseURL: 'PASTE_DATABASE_URL', // https://your-project-default-rtdb.firebaseio.com
-  },
-  adsgramBlockId: '',        // BlockId рекламного блока типа Reward с partner.adsgram.ai
-  adsgramTaskBlockId: '',    // BlockId блока типа Task (задание) — для рекламного блока на странице заработка
-  rewardPerView: 0.003,      // USDT за просмотр
-  referralL1: 0.10,          // 10% рефереру
-  referralL2: 0.05,          // 5% рефереру 2 уровня
-  minWithdraw: 10,           // минимум для вывода
-  adminId: 0,                // ВАШ telegram id (узнать у @userinfobot)
-  botProxyUrl: '',           // URL Google Apps Script (web app /exec) для уведомлений боту
-  botUsername: 'YOUR_BOT',   // username бота без @ — для реферальной ссылки
+  DB_URL: 'https://adearn-6a20f-default-rtdb.europe-west1.firebasedatabase.app',
+  SCRIPT_URL: 'ВСТАВЬТЕ_ССЫЛКУ_ИЗ_APPS_SCRIPT',
+  BOT_USERNAME: 'AddEarnApp_bot',
+  AD_LINK: 'https://pikabu.ru',
+  ADMIN_ID: 1160965020,
+  REWARD: 0.03,
+  BONUS_REF: 0.05,
+  MIN_WITHDRAW: 0.06,
+  WATCH_SECONDS: 30,
+  COOLDOWN: 10,
+  DAILY_LIMIT: 50
 };
+const P1 = 0.10, P2 = 0.05;
 
-/* ============================================================ */
-const REWARD = CONFIG.rewardPerView;
-const fmt = (n, d=6) => (Number(n)||0).toFixed(d);
-const fmtShort = n => {
-  n = Number(n)||0;
-  if (n >= 1000) return n.toFixed(0);
-  return n.toFixed(n >= 100 ? 2 : n >= 1 ? 3 : 6);
-};
-const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const $ = id => document.getElementById(id);
+const rnd = v => Math.round(v * 1e6) / 1e6;
+const money = v => (v || 0).toFixed(2);
 
-let db = null;
-let me = null;          // {id, name, username}
-let state = { balance:0, earnedTotal:0, views:0, refBy:null, refBy2:null, refEarned:0, notice:'' };
-let refUsers = [];
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+let state = null;
+let busy = false;
 
-/* ---------- Toast ---------- */
-let toastTimer = null;
-function toast(msg, type='') {
-  const t = $('toast');
-  t.textContent = msg;
-  t.className = 'toast show ' + type;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+// ================== БАЗА ==================
+async function dbGet(path){
+  try{
+    const r = await fetch(CONFIG.DB_URL + '/' + path + '.json');
+    return r.ok ? await r.json() : null;
+  }catch(e){ return null; }
 }
-
-/* ---------- Telegram ---------- */
-const tg = window.Telegram?.WebApp;
-if (tg) {
-  try { tg.expand(); tg.setHeaderColor('#070a14'); tg.setBackgroundColor('#070a14'); } catch(e){}
-}
-function detectUser() {
-  const u = tg?.initDataUnsafe?.user;
-  if (u && u.id) {
-    const sp = tg.initDataUnsafe.start_param;
-    return { id: u.id, name: [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Игрок', username: u.username || '', refParam: sp || '' };
-  }
-  // Демо-режим вне Telegram — только для просмотра интерфейса
-  let g = localStorage.getItem('demo_uid');
-  if (!g) { g = String(900000000 + Math.floor(Math.random()*99999999)); localStorage.setItem('demo_uid', g); }
-  return { id: g, name: 'Демо-пользователь', username: '', refParam: '' };
-}
-
-/* ---------- Firebase ---------- */
-function fbInit() {
-  if (!CONFIG.firebase.apiKey || CONFIG.firebase.apiKey.includes('PASTE')) {
-    $('brandSub').textContent = '⚠ база не подключена';
+async function dbSet(path, val){
+  try{
+    const r = await fetch(CONFIG.DB_URL + '/' + path + '.json', {method:'PUT', body: JSON.stringify(val)});
+    if(!r.ok) toast('Ошибка записи в базу: ' + r.status);
+    return r.ok;
+  }catch(e){
+    toast('Нет связи с базой');
     return false;
   }
-  try {
-    firebase.initializeApp(CONFIG.firebase);
-    db = firebase.database();
-    return true;
-  } catch(e) { console.error(e); $('brandSub').textContent = '⚠ ошибка базы'; return false; }
 }
 
-/* ---------- Пользователь ---------- */
-async function registerUser(u) {
-  const uref = db.ref('users/' + u.id);
-  const snap = await uref.once('value');
-  const ex = snap.val();
-  if (u.refParam && u.refParam !== String(u.id) && !ex?.refBy) {
-    // регистрируем реферала: смотрим кто пригласил
-    const r1snap = await db.ref('users/' + u.refParam).once('value');
-    const r1 = r1snap.val();
-    if (r1) {
-      const refBy2 = r1.refBy || null;
-      await uref.update({ id: u.id, name: u.name, username: u.username, refBy: u.refParam, refBy2: refBy2, joinedAt: ex?.joinedAt || Date.now() });
-      if (refBy2) await db.ref('users/' + refBy2 + '/refCount2').transaction(v => (v||0) + 1);
-      // счётчик у реферера 1 уровня
-      await db.ref('users/' + u.refParam + '/refCount1').transaction(v => (v||0) + 1);
-      toast('🤝 Вы пришли по приглашению!', 'ok');
-    }
-  }
-  await uref.update({ id: u.id, name: u.name, username: u.username, lastSeen: Date.now() });
-  if (!ex) await uref.update({ joinedAt: Date.now() });
+// ================== ИНТЕРФЕЙС ==================
+const $ = id => document.getElementById(id);
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
 }
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p => p.hidden = true);
+  const page = $('page-' + name);
+  if(page) page.hidden = false;
+  document.querySelectorAll('.nbtn').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+  if(name === 'withdraw') loadHistory();
+  if(name === 'stats') renderStats();
+  if(name === 'admin') loadAdmin();
+}
+$('nav').addEventListener('click', e => {
+  const b = e.target.closest('.nbtn');
+  if(b) showPage(b.dataset.page);
+});
 
-function listenBalance() {
-  db.ref('users/' + me.id).on('value', snap => {
-    const v = snap.val() || {};
-    state = { balance: v.balance||0, earnedTotal: v.earnedTotal||0, views: v.views||0,
-      refBy: v.refBy||null, refBy2: v.refBy2||null, refEarned: v.refEarned||0, refCount1: v.refCount1||0 };
-    renderBalance();
-    if (v.notice) {
-      const b = $('noticeBanner');
-      b.textContent = '🔔 ' + v.notice;
-      b.style.display = 'block';
-      db.ref('users/' + me.id + '/notice').remove();
-    }
-  });
+function renderTop(){
+  $('hBal').textContent = money(state.balance);
+  $('heroBal').textContent = money(state.balance) + ' USDT';
 }
+function renderEarn(){
+  const today = new Date().toISOString().slice(0,10);
+  const cnt = state.watchDate === today ? (state.watchCount || 0) : 0;
+  $('dayTxt').textContent = 'Просмотров: ' + cnt + ' из ' + CONFIG.DAILY_LIMIT;
+  $('dayBar').style.width = Math.min(100, cnt * 100 / CONFIG.DAILY_LIMIT) + '%';
+}
+function renderRef(){
+  $('r1').textContent = state.refs1 || 0;
+  $('r2').textContent = state.refs2 || 0;
+  $('rEarn').textContent = money(state.refEarned) + ' USDT';
+  $('refLink').value = 'https://t.me/' + CONFIG.BOT_USERNAME + '?start=' + user.id;
+}
+function renderStats(){
+  const today = new Date().toISOString().slice(0,10);
+  $('sEarn').textContent = money(state.earned);
+  $('sWatch').textContent = state.watches || 0;
+  $('sToday').textContent = state.watchDate === today ? (state.watchCount || 0) : 0;
+  $('sRefs').textContent = (state.refs1 || 0) + (state.refs2 || 0);
+}
+function renderProfile(){
+  const name = user.first_name || 'Пользователь';
+  $('pName').textContent = name + (user.last_name ? ' ' + user.last_name : '');
+  $('pId').textContent = 'ID: ' + user.id + (user.username ? ' · @' + user.username : '');
+  $('pAva').textContent = (name[0] || 'A').toUpperCase();
+  $('pfBal').textContent = money(state.balance);
+  $('pfWatch').textContent = state.watches || 0;
+}
+function renderAll(){ renderTop(); renderEarn(); renderRef(); renderProfile(); }
 
-function renderBalance() {
-  $('balanceVal').textContent = fmt(state.balance);
-  $('statViews').textContent = state.views;
-  $('statEarned').textContent = fmt(state.earnedTotal, 2);
-  $('wdAvail').textContent = fmtShort(state.balance);
-}
+// ================== ЗАРАБОТОК ==================
+let timer = null;
+function watchLocked(){ return !!timer || busy; }
 
-/* ---------- Заработок: просмотр рекламы ---------- */
-let adController = null, busy = false;
-function initAds() {
-  if (!CONFIG.adsgramBlockId) return;
-  try { adController = window.Adsgram.init({ blockId: CONFIG.adsgramBlockId, debug: false }); } catch(e){ console.error(e); }
-}
-function initAdsTask() {
-  if (!CONFIG.adsgramTaskBlockId) return;
-  const slot = $('adsSlot');
-  slot.innerHTML = '';
-  const el = document.createElement('adsgram-task');
-  el.setAttribute('data-block-id', CONFIG.adsgramTaskBlockId);
-  slot.appendChild(el);
-  el.addEventListener('reward', () => {
-    grantReward('рекламное задание');
-  });
-}
+function startWatch(){
+  if(watchLocked()) return;
+  const today = new Date().toISOString().slice(0,10);
+  if(state.watchDate !== today){ state.watchDate = today; state.watchCount = 0; }
+  if((state.watchCount || 0) >= CONFIG.DAILY_LIMIT){ toast('Дневной лимит достигнут, приходите завтра'); return; }
+  if(!CONFIG.AD_LINK || CONFIG.AD_LINK.indexOf('http') !== 0){ toast('Укажите рекламную ссылку в настройках'); return; }
+  if(tg && tg.openLink) tg.openLink(CONFIG.AD_LINK);
+  else window.open(CONFIG.AD_LINK, '_blank');
 
-function grantReward(source) {
-  if (!db) return;
-  const now = Date.now();
-  const d = new Date();
-  const day = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-  const rewards = []; // [path, delta, field]
-  // основной заработок
-  db.ref('users/' + me.id + '/balance').transaction(v => (v||0) + REWARD);
-  db.ref('users/' + me.id + '/earnedTotal').transaction(v => (v||0) + REWARD);
-  db.ref('users/' + me.id + '/views').transaction(v => (v||0) + 1);
-  db.ref('daily/' + me.id + '/' + day).transaction(v => (v||0) + REWARD);
-  db.ref('dailyViews/' + me.id + '/' + day).transaction(v => (v||0) + 1);
-  // реф. отчисления
-  const r1 = REWARD * CONFIG.referralL1;
-  const r2 = REWARD * CONFIG.referralL2;
-  if (state.refBy) {
-    db.ref('users/' + state.refBy + '/balance').transaction(v => (v||0) + r1);
-    db.ref('users/' + state.refBy + '/refEarned').transaction(v => (v||0) + r1);
-    db.ref('dailyRef/' + state.refBy + '/' + day).transaction(v => (v||0) + r1);
-    if (state.refBy2) {
-      db.ref('users/' + state.refBy2 + '/balance').transaction(v => (v||0) + r2);
-      db.ref('users/' + state.refBy2 + '/refEarned').transaction(v => (v||0) + r2);
-      db.ref('dailyRef/' + state.refBy2 + '/' + day).transaction(v => (v||0) + r2);
-    }
-  }
-  if (source === 'кнопка') toast('🎉 +' + fmt(REWARD) + ' USDT на баланс!', 'ok');
-}
-
-async function watchAd() {
-  if (busy) return;
   busy = true;
-  const btn = $('btnWatch');
-  btn.disabled = true; btn.textContent = '⏳ Загружаем рекламу…';
-  try {
-    if (!CONFIG.adsgramBlockId) {
-      // Тестовый режим: blockId ещё не задан — начисляем награду без показа
-      toast('Тестовый режим: blockId не задан', '');
-      await new Promise(r => setTimeout(r, 900));
-      grantReward('кнопка');
-    } else if (adController) {
-      await adController.show();
-      grantReward('кнопка');
-    } else {
-      toast('Реклама недоступна, попробуйте позже', 'err');
+  const btn = $('watchBtn'), lbl = $('watchLbl');
+  btn.disabled = true;
+  let s = CONFIG.WATCH_SECONDS;
+  lbl.textContent = 'Реклама открыта: ' + s + ' с';
+  timer = setInterval(() => {
+    s--;
+    if(s > 0){ lbl.textContent = 'Реклама открыта: ' + s + ' с'; return; }
+    clearInterval(timer); timer = null;
+    lbl.textContent = 'Зачисляем…';
+    creditReward().catch(()=>{}).then(() => {
+      busy = false;
+      btn.disabled = false;
+      let cd = CONFIG.COOLDOWN;
+      const cdTick = setInterval(() => {
+        cd--;
+        if(cd > 0){ lbl.textContent = 'Подождите: ' + cd + ' с'; return; }
+        clearInterval(cdTick);
+        lbl.textContent = 'Смотреть за ' + CONFIG.REWARD + ' USDT';
+      }, 1000);
+    });
+  }, 1000);
+}
+
+async function creditReward(){
+  const add = CONFIG.REWARD;
+  const today = new Date().toISOString().slice(0,10);
+  const u = await dbGet('users/' + user.id);
+  if(!u){ toast('Ошибка базы: профиль не найден'); return; }
+  const wc = u.watchDate === today ? (u.watchCount || 0) + 1 : 1;
+  const ok1 = await dbSet('users/' + user.id + '/balance', rnd((u.balance || 0) + add));
+  await dbSet('users/' + user.id + '/earned', rnd((u.earned || 0) + add));
+  await dbSet('users/' + user.id + '/watchCount', wc);
+  await dbSet('users/' + user.id + '/watchDate', today);
+  await dbSet('users/' + user.id + '/watches', (u.watches || 0) + 1);
+  state = Object.assign({}, state, {balance: rnd((u.balance||0) + add), earned: rnd((u.earned||0) + add), watchCount: wc, watchDate: today, watches: (u.watches||0) + 1});
+  if(u.ref){
+    const r1 = await dbGet('users/' + u.ref);
+    if(r1){
+      await dbSet('users/' + u.ref + '/balance', rnd((r1.balance || 0) + add * P1));
+      await dbSet('users/' + u.ref + '/refEarned', rnd((r1.refEarned || 0) + add * P1));
+      if(r1.ref){
+        const r2 = await dbGet('users/' + r1.ref);
+        if(r2){
+          await dbSet('users/' + r1.ref + '/balance', rnd((r2.balance || 0) + add * P2));
+          await dbSet('users/' + r1.ref + '/refEarned', rnd((r2.refEarned || 0) + add * P2));
+        }
+      }
     }
-  } catch(e) {
-    console.error(e);
-    toast('Просмотр не завершён — награда не начислена', 'err');
   }
-  btn.disabled = false; btn.textContent = '▶️ Смотреть ролик';
+  renderAll();
+  if(ok1) toast('Начислено ' + CONFIG.REWARD + ' USDT');
+}
+
+// ================== ВЫВОД ==================
+async function requestWithdraw(){
+  if(busy) return;
+  const addr = $('wdAddr').value.trim();
+  const amt = parseFloat(($('wdAmt').value || '').replace(',', '.'));
+  if(!/^UQ[A-Za-z0-9_-]{46}$/.test(addr)){
+    toast('Проверьте адрес: он начинается с UQ и содержит 48 символов');
+    return;
+  }
+  if(!amt || amt < CONFIG.MIN_WITHDRAW){ toast('Минимальная сумма вывода — ' + CONFIG.MIN_WITHDRAW + ' USDT'); return; }
+  if(amt > (state.balance || 0)){ toast('На балансе недостаточно средств'); return; }
+
+  busy = true;
+  const wdId = 'wd' + Date.now();
+  const rec = {
+    wdId: wdId, userId: user.id, amount: amt, address: addr, status: 'pending',
+    firstName: user.first_name || '', username: user.username || '', createdAt: Date.now()
+  };
+  const ok = await dbSet('withdrawals/' + wdId, rec);
+  if(ok){
+    const u = await dbGet('users/' + user.id);
+    if(u){
+      state.balance = rnd(Math.max(0, (u.balance || 0) - amt));
+      await dbSet('users/' + user.id + '/balance', state.balance);
+    }
+    if(!CONFIG.SCRIPT_URL || CONFIG.SCRIPT_URL.indexOf('script.google.com') < 0){
+      toast('Заявка сохранена. Уведомление оператору не отправлено: укажите SCRIPT_URL');
+    }else{
+      try{
+        fetch(CONFIG.SCRIPT_URL, {
+          method: 'POST',
+          headers: {'Content-Type': 'text/plain;charset=utf-8'},
+          body: JSON.stringify(Object.assign({cmd: 'notifyWithdraw'}, rec))
+        });
+      }catch(e){}
+      toast('Заявка отправлена оператору');
+    }
+    $('wdAddr').value = ''; $('wdAmt').value = '';
+    renderAll();
+    loadHistory();
+  }
   busy = false;
 }
 
-/* ---------- Вывод ---------- */
-function isValidTonAddr(a) {
-  a = (a||'').trim();
-  if (/^(EQ|UQ)[A-Za-z0-9_-]{46}$/.test(a)) return true;
-  if (/^(-1|0):[0-9a-fA-F]{64}$/.test(a)) return true;
-  return false;
+async function loadHistory(){
+  const box = $('wdList');
+  box.innerHTML = '';
+  const wds = await dbGet('withdrawals');
+  const mine = [];
+  if(wds) Object.keys(wds).forEach(k => { if(wds[k] && wds[k].userId === user.id) mine.push(wds[k]); });
+  mine.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+  if(!mine.length){ box.innerHTML = '<div class="sub">Пока заявок нет</div>'; return; }
+  mine.slice(0,20).forEach(w => {
+    const d = document.createElement('div'); d.className = 'item';
+    const who = document.createElement('div'); who.className = 'who';
+    const b1 = document.createElement('b'); b1.textContent = money(w.amount) + ' USDT';
+    const s1 = document.createElement('span'); s1.textContent = w.address.slice(0,10) + '…';
+    who.appendChild(b1); who.appendChild(s1);
+    const pill = document.createElement('span');
+    pill.className = 'pill ' + (w.status === 'done' ? 'd' : (w.status === 'rejected' ? 'r' : 'p'));
+    pill.textContent = w.status === 'done' ? 'Выплачено' : (w.status === 'rejected' ? 'Отклонено' : 'В ожидании');
+    d.appendChild(who); d.appendChild(pill);
+    box.appendChild(d);
+  });
 }
-$('btnWithdrawOpen').addEventListener('click', () => { $('wdAvail').textContent = fmtShort(state.balance); openSheet('ovWithdraw'); });
-$('btnWithdrawDo').addEventListener('click', async () => {
-  const amount = parseFloat($('wdAmount').value.replace(',', '.'));
-  const addr = $('wdAddress').value.trim();
-  if (!(amount >= CONFIG.minWithdraw)) return toast('Минимальная сумма вывода — ' + CONFIG.minWithdraw + ' USDT', 'err');
-  if (amount > state.balance + 1e-9) return toast('Недостаточно средств на балансе', 'err');
-  if (!isValidTonAddr(addr)) return toast('Неверный адрес TON: нужен адрес, начинающийся с UQ/EQ (48 символов)', 'err');
-  if (!db) return toast('Демо-режим: подключите Firebase для реальной работы', 'err');
-  const btn = $('btnWithdrawDo');
-  btn.disabled = true; btn.textContent = 'Отправляем…';
-  const ref = db.ref('withdrawals/' + me.id).push();
-  const rid = ref.key;
-  await ref.set({ requestId: rid, userId: me.id, name: me.name, username: me.username, amount: amount, address: addr, status: 'pending', ts: Date.now() });
-  // списываем со баланса
-  db.ref('users/' + me.id + '/balance').transaction(v => (v||0) - amount);
-  // уведомление админу через прокси (если настроен)
-  if (CONFIG.botProxyUrl) {
-    fetch(CONFIG.botProxyUrl, {
-      method: 'POST',
-      body: JSON.stringify({ type: 'withdraw', userId: me.id, name: me.name, username: me.username, amount: amount, address: addr, requestId: rid })
-    }).catch(e => console.error(e));
+
+// ================== АДМИН ==================
+async function loadAdmin(){
+  if(user.id !== Number(CONFIG.ADMIN_ID)) return;
+  const users = await dbGet('users');
+  const wds = await dbGet('withdrawals');
+  let paid = 0, pend = [];
+  if(wds) Object.keys(wds).forEach(k => {
+    const w = wds[k];
+    if(w.status === 'done') paid += w.amount || 0;
+    if(w.status === 'pending') pend.push(w);
+  });
+  let earnedAll = 0;
+  if(users) Object.keys(users).forEach(k => { earnedAll += (users[k].earned || 0); });
+  $('aUsers').textContent = users ? Object.keys(users).length : 0;
+  $('aPending').textContent = pend.length;
+  $('aPaid').textContent = money(paid);
+  $('aTotal').textContent = money(earnedAll);
+  const box = $('aList');
+  box.innerHTML = '';
+  if(!pend.length){ box.innerHTML = '<p class="sub">Обрабатывайте заявки кнопками в Telegram.</p>'; return; }
+  pend.sort((a,b) => (b.createdAt||0) - (a.createdAt||0)).slice(0,20).forEach(w => {
+    const d = document.createElement('div'); d.className = 'item';
+    const who = document.createElement('div'); who.className = 'who';
+    const b1 = document.createElement('b'); b1.textContent = (w.firstName || 'Пользователь') + (w.username ? ' (@' + w.username + ')' : '');
+    const s1 = document.createElement('span'); s1.textContent = w.amount + ' USDT на ' + w.address.slice(0,8) + '…';
+    who.appendChild(b1); who.appendChild(s1);
+    const pill = document.createElement('span'); pill.className = 'pill p'; pill.textContent = 'В ожидании';
+    d.appendChild(who); d.appendChild(pill);
+    box.appendChild(d);
+  });
+}
+
+// ================== СТАРТ ==================
+async function init(){
+  $('gateBtn').href = 'https://t.me/' + CONFIG.BOT_USERNAME;
+  $('watchLbl').textContent = 'Смотреть за ' + CONFIG.REWARD + ' USDT';
+
+  if(!user){
+    $('gate').style.display = 'flex';
+    return;
   }
-  btn.disabled = false; btn.textContent = 'ВЫВЕСТИ';
-  $('wdAmount').value = ''; $('wdAddress').value = '';
-  closeSheet('ovWithdraw');
-  toast('✅ Заявка отправлена. Деньги спишутся с баланса.', 'ok');
-});
+  if(tg && tg.expand) tg.expand();
 
-/* ---------- История выводов ---------- */
-function listenWithdrawals() {
-  db.ref('withdrawals/' + me.id).limitToLast(20).on('value', snap => {
-    const wrap = $('withdrawHistory');
-    const arr = [];
-    snap.forEach(c => arr.push(c.val()));
-    arr.reverse();
-    if (!arr.length) { wrap.innerHTML = '<div class="empty">Выводов пока не было</div>'; return; }
-    wrap.innerHTML = arr.map(w => `
-      <div class="withdraw-item">
-        <div>
-          <div style="font-size:14px; font-weight:700">${fmt(w.amount,2)} USDT</div>
-          <div style="font-size:11.5px; color:#8b93a7; margin-top:2px">${new Date(w.ts).toLocaleString('ru-RU')}</div>
-        </div>
-        <span class="w-status st-${esc(w.status)}">${w.status==='done'?'выведено':w.status==='rejected'?'ошибка адреса':'в обработке'}</span>
-      </div>`).join('');
-  });
-}
-
-/* ---------- Статистика день/неделя/месяц ---------- */
-function loadStats() {
-  db.ref('daily/' + me.id).once('value').then(snap => {
-    const now = Date.now(), dayMs = 86400000;
-    let day=0, week=0, month=0;
-    snap.forEach(c => {
-      const [y,m,dd] = c.key.split('-').map(Number);
-      const t = new Date(y, m-1, dd).getTime();
-      const v = c.val()||0;
-      if (now - t < dayMs) day += v;
-      if (now - t < 7*dayMs) week += v;
-      if (now - t < 30*dayMs) month += v;
-    });
-    $('statDay').textContent = fmt(day,3);
-    $('statWeek').textContent = fmt(week,3);
-    $('statMonth').textContent = fmt(month,3);
-  });
-}
-
-/* ---------- Рефералы ---------- */
-function setRefLink() {
-  const link = 'https://t.me/' + CONFIG.botUsername + '?startapp=' + me.id;
-  $('refLink').value = link;
-  return link;
-}
-$('btnShare').addEventListener('click', async () => {
-  const link = setRefLink();
-  const text = '🎬 Смотри ролики и зарабатывай USDT! Подключайся:';
-  try {
-    if (tg?.openTelegramLink) tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text));
-    else await navigator.clipboard.writeText(link), toast('Ссылка скопирована', 'ok');
-  } catch(e) { try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована', 'ok'); } catch(_){} }
-});
-function loadReferrals() {
-  // 1 уровень
-  db.ref('users').orderByChild('refBy').equalTo(String(me.id)).once('value').then(s => {
-    const l1 = [];
-    s.forEach(c => l1.push(c.val()));
-    // 2 уровень
-    db.ref('users').orderByChild('refBy2').equalTo(String(me.id)).once('value').then(s2 => {
-      const l2 = [];
-      s2.forEach(c => l2.push(c.val()));
-      refUsers = [...l1.map(u=>({...u, lvl:1})), ...l2.map(u=>({...u, lvl:2}))];
-      $('refCount1').textContent = l1.length;
-      $('refCount2').textContent = l2.length;
-      $('refEarnedAll').textContent = fmt(state.refEarned, 2);
-      renderRefList();
-    });
-  });
-  // реф. доход за сегодня
-  db.ref('dailyRef/' + me.id + '/' + todayKey()).once('value').then(s => {
-    $('refEarnedToday').textContent = fmt(s.val()||0, 2);
-  });
-}
-function todayKey() {
-  const d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-}
-function renderRefList() {
-  const wrap = $('refList');
-  if (!refUsers.length) { wrap.innerHTML = '<div class="empty">Пока никого. Поделитесь ссылкой!</div>'; return; }
-  refUsers.sort((a,b) => (b.earnedTotal||0)-(a.earnedTotal||0));
-  wrap.innerHTML = refUsers.map(u => {
-    const pct = u.lvl === 1 ? CONFIG.referralL1 : CONFIG.referralL2;
-    return `
-    <div class="ref-item">
-      <div class="avatar">${esc((u.name||'?').trim().charAt(0).toUpperCase() || '?')}</div>
-      <div class="info">
-        <div class="nm">${esc(u.name || 'Без имени')} <span class="lvl-tag lvl-${u.lvl}">${u.lvl} ур.</span></div>
-        <div class="sub">заработал ${fmtShort(u.earnedTotal||0)} USDT · вам ${fmt(u.earnedTotal*pct,2)} (${pct*100}%)</div>
-      </div>
-      <div class="earned">+${fmt(u.earnedTotal*pct,2)}</div>
-    </div>`;
-  }).join('');
-}
-
-/* ---------- ТОПы ---------- */
-let topTab = 'earn', topTimer = null;
-function openTop() {
-  openSheet('ovTop');
-  if (!db) { $('topList').innerHTML = '<div class="empty">Топы появятся после подключения базы данных</div>'; return; }
-  renderTop();
-}
-function renderTop() {
-  db.ref('users').orderByChild(topTab === 'earn' ? 'earnedTotal' : 'refEarned').limitToLast(50).once('value').then(s => {
-    const arr = [];
-    s.forEach(c => { const v = c.val(); if (v && (v.earnedTotal||v.refEarned)) arr.push(v); });
-    arr.reverse();
-    const wrap = $('topList');
-    if (!arr.length) { wrap.innerHTML = '<div class="empty">Список пуст</div>'; return; }
-    wrap.innerHTML = arr.map((u, i) => {
-      const rk = i+1, cls = rk<=3 ? ' r'+rk : '';
-      const val = topTab === 'earn' ? u.earnedTotal||0 : u.refEarned||0;
-      return `
-      <div class="top-row">
-        <div class="top-rank${cls}">${rk}</div>
-        <div class="avatar" style="width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,#7c3aed,#06b6d4);font-size:14px">${esc((u.name||'?').trim().charAt(0).toUpperCase()||'?')}</div>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.name||'Без имени')}${u.id==me.id?' <span style="color:#00e5a0;font-size:11px">— вы</span>':''}</div>
-        </div>
-        <div style="font-size:13.5px;font-weight:800;color:${topTab==='earn'?'#4ade80':'#c4b5fd'}">${fmtShort(val)} USDT</div>
-      </div>`;
-    }).join('');
-  });
-}
-$('tabEarn').addEventListener('click', () => { topTab='earn'; $('tabEarn').classList.add('active'); $('tabRef').classList.remove('active'); renderTop(); });
-$('tabRef').addEventListener('click', () => { topTab='ref'; $('tabRef').classList.add('active'); $('tabEarn').classList.remove('active'); renderTop(); });
-
-/* ---------- Модалки ---------- */
-function openSheet(id) { $(id).classList.add('show'); }
-function closeSheet(id) { $(id).classList.remove('show'); }
-document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeSheet(b.dataset.close)));
-document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('show'); }));
-
-/* ---------- Навигация ---------- */
-document.querySelectorAll('.nav-item').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
-  b.classList.add('active');
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  $(b.dataset.page).classList.add('active');
-  if (b.dataset.page === 'page-admin') renderAdmin();
-  if (b.dataset.page === 'page-profile') loadStats();
-  if (b.dataset.page === 'page-ref') loadReferrals();
-}));
-
-/* ---------- АДМИН ---------- */
-let admMode = 'req';
-$('admTabReq').addEventListener('click', () => { admMode='req'; $('admTabReq').classList.add('active'); $('admTabUsers').classList.remove('active'); $('admRequests').style.display='block'; $('admUsers').style.display='none'; renderAdmin(); });
-$('admTabUsers').addEventListener('click', () => { admMode='users'; $('admTabUsers').classList.add('active'); $('admTabReq').classList.remove('active'); $('admUsers').style.display='block'; $('admRequests').style.display='none'; renderAdmin(); });
-
-let allUsers = [], allWd = [];
-function renderAdmin() {
-  if (!db) return;
-  db.ref('withdrawals').limitToLast(50).once('value').then(s => {
-    allWd = [];
-    s.forEach(c => c.forEach(ch => allWd.push(ch.val())));
-    allWd.sort((a,b) => (b.ts||0)-(a.ts||0));
-    if (admMode === 'req') renderAdmRequests();
-  });
-  db.ref('users').once('value').then(s => {
-    allUsers = [];
-    s.forEach(c => allUsers.push(c.val()));
-    if (admMode === 'users') renderAdmUsers();
-  });
-}
-function renderAdmRequests() {
-  const wrap = $('admRequests');
-  if (!allWd.length) { wrap.innerHTML = '<div class="empty">Заявок нет</div>'; return; }
-  wrap.innerHTML = allWd.map(w => {
-    let buttons = '';
-    if (w.status === 'pending') buttons = `
-      <div class="row2">
-        <button class="btn btn-primary" onclick="admDecision('${esc(w.userId)}','${esc(w.requestId||'')}',1)">✅ Вывод совершен</button>
-        <button class="btn btn-danger" onclick="admDecision('${esc(w.userId)}','${esc(w.requestId||'')}',2)">❌ Неправильный адрес</button>
-      </div>`;
-    return `
-    <div class="admin-user">
-      <div class="row1">
-        <div style="font-size:13.5px;font-weight:700">${esc(w.name||'?')} <span style="color:#8b93a7;font-size:12px">ID ${esc(w.userId)}</span></div>
-        <span class="w-status st-${esc(w.status)}">${w.status==='done'?'выведено':w.status==='rejected'?'ошибка адреса':'ожидает'}</span>
-      </div>
-      <div style="font-size:13px;font-weight:700;color:#4ade80;margin-top:5px">${fmt(w.amount,2)} USDT</div>
-      <div style="font-size:11.5px;color:#8b93a7;margin-top:4px;word-break:break-all">${esc(w.address||'')}</div>
-      ${buttons}
-    </div>`;
-  }).join('');
-}
-window.admDecision = async (uid, rid, choice) => {
-  const wref = db.ref('withdrawals/' + uid + '/' + rid);
-  const snap = await wref.once('value');
-  const w = snap.val();
-  if (!w || w.status !== 'pending') return;
-  if (choice === 1) {
-    await wref.update({ status: 'done', decidedAt: Date.now() });
-    toast('Отмечено как выведено', 'ok');
-  } else {
-    await wref.update({ status: 'rejected', decidedAt: Date.now() });
-    // возвращаем деньги и шлём уведомление пользователю
-    db.ref('users/' + uid + '/balance').transaction(v => (v||0) + w.amount);
-    await db.ref('users/' + uid + '/notice').set('❌ Ваш вывод ' + fmt(w.amount,2) + ' USDT отклонён: неправильный адрес или сеть. Средства возвращены на баланс — укажите верный адрес TON и повторите.');
-    toast('Возврат средств и уведомление отправлены', 'ok');
+  let u = await dbGet('users/' + user.id);
+  const isNew = !u;
+  if(!u){
+    u = { id: user.id, firstName: user.first_name || '', username: user.username || '',
+          balance: 0, earned: 0, watches: 0, ref: null, joined: Date.now() };
+    const sp = tg && tg.initDataUnsafe ? parseInt(tg.initDataUnsafe.start_param) : NaN;
+    if(!isNaN(sp) && sp !== user.id && !u.ref){
+      u.ref = sp;
+      const ru = await dbGet('users/' + sp);
+      if(ru){
+        await dbSet('users/' + sp + '/refs1', (ru.refs1 || 0) + 1);
+        await dbSet('users/' + sp + '/balance', rnd((ru.balance || 0) + CONFIG.BONUS_REF));
+        await dbSet('users/' + sp + '/refEarned', rnd((ru.refEarned || 0) + CONFIG.BONUS_REF));
+        if(ru.ref){
+          const ru2 = await dbGet('users/' + ru.ref);
+          if(ru2) await dbSet('users/' + ru.ref + '/refs2', (ru2.refs2 || 0) + 1);
+        }
+      }
+    }
+    await dbSet('users/' + user.id, u);
   }
-  renderAdmin();
-};
-function renderAdmUsers() {
-  const wrap = $('admUsers');
-  if (!allUsers.length) { wrap.innerHTML = '<div class="empty">Пользователей нет</div>'; return; }
-  allUsers.sort((a,b) => (b.balance||0)-(a.balance||0));
-  wrap.innerHTML = allUsers.map(u => `
-    <div class="admin-user">
-      <div class="row1">
-        <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.name||'?')} <span style="color:#8b93a7;font-size:12px">ID ${esc(u.id)}</span></div>
-        <div style="font-size:13.5px;font-weight:800;color:#4ade80;white-space:nowrap">${fmtShort(u.balance||0)} USDT</div>
-      </div>
-      <div style="font-size:11.5px;color:#8b93a7;margin-top:3px">заработал ${fmtShort(u.earnedTotal||0)} · реф. ${fmtShort(u.refEarned||0)} · просмотров ${u.views||0}${u.refBy?' · реферал от '+esc(u.refBy):''}</div>
-      <div class="row2">
-        <button class="btn btn-ghost" onclick="admEditBalance('${esc(u.id)}')">✏️ Баланс</button>
-        <button class="btn btn-ghost" onclick="admNotify('${esc(u.id)}')">🔔 Уведомить</button>
-      </div>
-    </div>`).join('');
-}
-window.admEditBalance = async uid => {
-  const u = allUsers.find(x => String(x.id) === String(uid));
-  const cur = fmt(u?.balance||0, 6);
-  const val = prompt('Баланс пользователя (сейчас: ' + cur + ' USDT). Введите новое значение:', cur);
-  if (val === null) return;
-  const n = parseFloat(val.replace(',', '.'));
-  if (isNaN(n) || n < 0) return toast('Некорректное значение', 'err');
-  await db.ref('users/' + uid + '/balance').set(n);
-  toast('Баланс обновлён', 'ok');
-  renderAdmin();
-};
-window.admNotify = async uid => {
-  const text = prompt('Текст уведомления для пользователя:');
-  if (!text) return;
-  await db.ref('users/' + uid + '/notice').set(text);
-  toast('Уведомление отправлено', 'ok');
-};
-
-/* ---------- Старт ---------- */
-$('btnWatch').addEventListener('click', watchAd);
-$('btnTop').addEventListener('click', openTop);
-
-const guest = detectUser();
-me = guest;
-$('demoTag').style.display = tg?.initDataUnsafe?.user ? 'none' : 'inline-block';
-$('pName').textContent = me.name;
-$('pId').textContent = me.id;
-$('pAvatar').textContent = (me.name||'?').trim().charAt(0).toUpperCase();
-setRefLink();
-
-if (fbInit()) {
-  registerUser(me).then(() => {
-    listenBalance();
-    listenWithdrawals();
-    loadReferrals();
-    loadStats();
+  if(user.id === Number(CONFIG.ADMIN_ID) && !document.getElementById('navAdminBtn')){
+    const b = document.createElement('button');
+    b.className = 'nbtn'; b.dataset.page = 'admin'; b.id = 'navAdminBtn';
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Админ';
+    $('nav').appendChild(b);
+  }
+  state = u;
+  $('watchBtn').addEventListener('click', startWatch);
+  $('wdBtn').addEventListener('click', requestWithdraw);
+  $('copyBtn').addEventListener('click', () => {
+    const inp = $('refLink');
+    inp.select();
+    if(navigator.clipboard) navigator.clipboard.writeText(inp.value);
+    document.execCommand && document.execCommand('copy');
+    toast('Ссылка скопирована');
   });
-  if (String(me.id) === String(CONFIG.adminId) || CONFIG.adminId === 0) $('navAdmin').style.display = 'flex';
-  initAds();
-  initAdsTask();
-} else {
-  $('demoTag').style.display = 'inline-block';
-  // демо без базы: всё работает на локальных цифрах
-  let lb = parseFloat(localStorage.getItem('demo_balance')||'0');
-  const saveDemo = () => localStorage.setItem('demo_balance', String(lb));
-  renderBalance();
-  const origGrant = grantReward;
-  grantReward = src => { lb += REWARD; saveDemo(); state.balance = lb; state.earnedTotal = lb; state.views++; renderBalance(); if (src==='кнопка') toast('🎉 +' + fmt(REWARD) + ' USDT (демо)', 'ok'); };
+  renderAll();
 }
-
-/* автообновление топов каждые 5 минут */
-setInterval(() => { if ($('ovTop').classList.contains('show')) renderTop(); }, 5*60*1000);
+init();
 </script>
 </body>
 </html>
